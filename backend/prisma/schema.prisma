@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SportType {
+  run
+  bike
+  walk
+}
+
+model User {
+  id                       String   @id @default(uuid())
+  name                     String
+  email                    String   @unique
+  passwordHash             String?  @map("password_hash")
+  googleId                 String?  @unique @map("google_id")
+  hydrationGoalMl          Int      @default(2000) @map("hydration_goal_ml")
+  stepsGoal                Int      @default(8000) @map("steps_goal")
+  streakDays               Int      @default(0) @map("streak_days")
+  coins                    Int      @default(50)
+  streakFreezeCount        Int      @default(1) @map("streak_freeze_count")
+  hasCompletedInitialGoals Boolean  @default(false) @map("has_completed_initial_goals")
+  squadId                  String?  @map("squad_id")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  squad               Squad?               @relation(fields: [squadId], references: [id], onDelete: SetNull)
+  dailyHabits         DailyHabit[]
+  activities          ActivitySession[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  tokenHash String    @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model DailyHabit {
+  id                String   @id @default(uuid())
+  userId            String   @map("user_id")
+  dateKey           String   @map("date_key")
+  hydrationMl       Int      @default(0) @map("hydration_ml")
+  stepsCount        Int      @default(0) @map("steps_count")
+  workoutsCompleted Int      @default(0) @map("workouts_completed")
+  claimedMissionIds String[] @default([]) @map("claimed_mission_ids")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dateKey])
+  @@map("daily_habits")
+}
+
+model ActivitySession {
+  id              String    @id @default(uuid())
+  userId          String    @map("user_id")
+  sportType       SportType @map("sport_type")
+  title           String
+  notes           String    @default("")
+  startedAt       DateTime  @map("started_at")
+  durationSeconds Int       @map("duration_seconds")
+  distanceKm      Float     @map("distance_km")
+  calories        Int
+  routePointsJson Json      @map("route_points_json")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt(sort: Desc)])
+  @@map("activity_sessions")
+}
+
+model Squad {
+  id               String   @id @default(uuid())
+  name             String
+  inviteCode       String   @unique @map("invite_code")
+  weeklyGoalPoints Int      @default(2500) @map("weekly_goal_points")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  members User[]
+
+  @@map("squads")
+}
