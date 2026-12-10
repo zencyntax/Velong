@@ -6,12 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/connectivity_service.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/velo_colors.dart';
+import '../../../core/theme/velo_theme.dart';
 import '../../../core/theme/velo_typography.dart';
 import '../../../core/widgets/velo_card.dart';
 import '../../../core/widgets/velo_route_map.dart';
 import '../providers/tracking_provider.dart';
 
-/// Matches Stitch AI `code (8).html`: Fullscreen GPS live recording with outdoor controls.
 class LiveTrackingScreen extends ConsumerWidget {
   const LiveTrackingScreen({
     super.key,
@@ -21,6 +21,7 @@ class LiveTrackingScreen extends ConsumerWidget {
   final bool showMapTiles;
 
   Future<void> _confirmCancel(BuildContext context, WidgetRef ref) async {
+    final palette = context.veloColors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -35,7 +36,9 @@ class LiveTrackingScreen extends ConsumerWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: context.veloColors.dangerRed,
+              backgroundColor: palette.dangerContainer,
+              foregroundColor: palette.dangerText,
+              side: BorderSide(color: palette.dangerText),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Hapus Sesi'),
@@ -82,53 +85,62 @@ class LiveTrackingScreen extends ConsumerWidget {
                   ),
                   SafeArea(
                     bottom: false,
-                    child: Padding(
+                    child: VeloResponsiveContainer(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: palette.surfaceCard,
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: palette.borderSubtle),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    color: isPaused
-                                        ? palette.offlineAmber
-                                        : palette.stepsAccent,
-                                    shape: BoxShape.circle,
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: palette.surfaceCard,
+                                borderRadius:
+                                    BorderRadius.circular(VeloTheme.radius),
+                                border: Border.all(color: palette.borderSubtle),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: isPaused
+                                          ? palette.amberText
+                                          : palette.stepsStroke,
+                                      shape: BoxShape.circle,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '${isPaused ? 'Dijeda' : 'Merekam'} · ${state.selectedSport.label}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(color: palette.textPrimary),
-                                ),
-                              ],
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      '${isPaused ? 'Dijeda' : 'Merekam'} · ${state.selectedSport.label}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(color: palette.textPrimary),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
+                              horizontal: 14,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: palette.surfaceCard,
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius:
+                                  BorderRadius.circular(VeloTheme.radius),
                               border: Border.all(color: palette.borderSubtle),
                             ),
                             child: Row(
@@ -137,9 +149,9 @@ class LiveTrackingScreen extends ConsumerWidget {
                                 Icon(
                                   Icons.signal_cellular_alt_rounded,
                                   size: 16,
-                                  color: palette.stepsAccent,
+                                  color: palette.stepsText,
                                 ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: 6),
                                 Text(
                                   'GPS Kuat',
                                   style:
@@ -159,125 +171,155 @@ class LiveTrackingScreen extends ConsumerWidget {
               flex: 5,
               child: SafeArea(
                 top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-                  child: Column(
-                    children: [
-                      const Spacer(),
-                      Text(
-                        'DURASI AKTIF',
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        state.formattedDuration,
-                        style: Theme.of(context).textTheme.displayLarge,
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _LiveMetricCard(
-                              label: 'Jarak',
-                              value: state.distanceKm
-                                  .toStringAsFixed(2)
-                                  .replaceAll('.', ','),
-                              unit: 'km',
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _LiveMetricCard(
-                              label: state.selectedSport.prefersPaceMetric
-                                  ? 'Pace'
-                                  : 'Kecepatan',
-                              value: formattedPace,
-                              unit: paceUnit,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _LiveMetricCard(
-                              label: 'Kalori',
-                              value: '${state.calories}',
-                              unit: 'kkal',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      if (!isPaused)
-                        FilledButton.icon(
-                          onPressed: () {
-                            HapticFeedback.mediumImpact();
-                            ref.read(trackingProvider.notifier).pauseSession();
-                          },
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(62),
-                          ),
-                          icon: const Icon(Icons.pause_rounded, size: 26),
-                          label: const Text('Jeda'),
-                        )
-                      else
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
+                child: VeloResponsiveContainer(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(minHeight: constraints.maxHeight),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
+                            const SizedBox(height: 4),
+                            Column(
                               children: [
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    onPressed: () {
-                                      HapticFeedback.mediumImpact();
-                                      ref
-                                          .read(trackingProvider.notifier)
-                                          .resumeSession();
-                                    },
-                                    style: FilledButton.styleFrom(
-                                      minimumSize: const Size.fromHeight(58),
-                                    ),
-                                    icon: const Icon(
-                                      Icons.play_arrow_rounded,
-                                      size: 24,
-                                    ),
-                                    label: const Text('Lanjutkan'),
+                                Text(
+                                  'DURASI AKTIF',
+                                  style: Theme.of(context).textTheme.labelMedium,
+                                ),
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    state.formattedDuration,
+                                    style:
+                                        Theme.of(context).textTheme.displayLarge,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    onPressed: () {
-                                      HapticFeedback.heavyImpact();
-                                      final draft = ref
-                                          .read(trackingProvider.notifier)
-                                          .finishAndCreateDraft();
-                                      context.pushReplacement(
-                                        RoutePaths.workoutSummary,
-                                        extra: draft,
-                                      );
-                                    },
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: palette.stepsAccent,
-                                      foregroundColor: palette.onBrandPrimary,
-                                      minimumSize: const Size.fromHeight(58),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _LiveMetricCard(
+                                        label: 'Jarak',
+                                        value: state.distanceKm
+                                            .toStringAsFixed(2)
+                                            .replaceAll('.', ','),
+                                        unit: 'km',
+                                      ),
                                     ),
-                                    icon:
-                                        const Icon(Icons.stop_rounded, size: 24),
-                                    label: const Text('Selesai'),
-                                  ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: _LiveMetricCard(
+                                        label:
+                                            state.selectedSport.prefersPaceMetric
+                                                ? 'Pace'
+                                                : 'Kecepatan',
+                                        value: formattedPace,
+                                        unit: paceUnit,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: _LiveMetricCard(
+                                        label: 'Kalori',
+                                        value: '${state.calories}',
+                                        unit: 'kkal',
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 6),
-                            TextButton(
-                              onPressed: () => _confirmCancel(context, ref),
-                              style: TextButton.styleFrom(
-                                foregroundColor: palette.textSecondary,
+                            const SizedBox(height: 16),
+                            if (!isPaused)
+                              FilledButton.icon(
+                                onPressed: () {
+                                  HapticFeedback.mediumImpact();
+                                  ref
+                                      .read(trackingProvider.notifier)
+                                      .pauseSession();
+                                },
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(56),
+                                ),
+                                icon: const Icon(Icons.pause_rounded, size: 24),
+                                label: const Text('Jeda'),
+                              )
+                            else
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: FilledButton.icon(
+                                          onPressed: () {
+                                            HapticFeedback.mediumImpact();
+                                            ref
+                                                .read(trackingProvider.notifier)
+                                                .resumeSession();
+                                          },
+                                          style: FilledButton.styleFrom(
+                                            minimumSize:
+                                                const Size.fromHeight(54),
+                                          ),
+                                          icon: const Icon(
+                                            Icons.play_arrow_rounded,
+                                            size: 22,
+                                          ),
+                                          label: const Text('Lanjutkan'),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: FilledButton.icon(
+                                          onPressed: () {
+                                            HapticFeedback.heavyImpact();
+                                            final draft = ref
+                                                .read(trackingProvider.notifier)
+                                                .finishAndCreateDraft();
+                                            context.pushReplacement(
+                                              RoutePaths.workoutSummary,
+                                              extra: draft,
+                                            );
+                                          },
+                                          style: FilledButton.styleFrom(
+                                            backgroundColor:
+                                                palette.stepsContainer,
+                                            foregroundColor: palette.stepsText,
+                                            side: BorderSide(
+                                              color: palette.stepsText,
+                                            ),
+                                            minimumSize:
+                                                const Size.fromHeight(54),
+                                          ),
+                                          icon: const Icon(
+                                            Icons.stop_rounded,
+                                            size: 22,
+                                          ),
+                                          label: const Text('Selesai'),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextButton(
+                                    onPressed: () =>
+                                        _confirmCancel(context, ref),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: palette.textSecondary,
+                                      minimumSize: const Size(120, 44),
+                                    ),
+                                    child: const Text('Batalkan Sesi'),
+                                  ),
+                                ],
                               ),
-                              child: const Text('Batalkan Sesi'),
-                            ),
                           ],
                         ),
-                    ],
+                      ),
+                    ),
                   ),
                 ),
               ),

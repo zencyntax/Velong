@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/user_model.dart';
 import '../theme/velo_colors.dart';
+import '../theme/velo_theme.dart';
 
-/// Displays the user's current streak count and flame tier badge.
 class FlameBadge extends StatelessWidget {
   const FlameBadge({
     super.key,
@@ -22,54 +22,47 @@ class FlameBadge extends StatelessWidget {
     final tier = FlameTier.fromStreak(streakDays);
     final tierColor = tier.color(palette);
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 10 : 12,
-          vertical: compact ? 6 : 8,
-        ),
-        decoration: BoxDecoration(
-          color: tierColor.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: tierColor.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.local_fire_department_rounded,
-              size: compact ? 16 : 18,
-              color: tierColor,
-            ),
-            const SizedBox(width: 5),
-            Text(
-              '$streakDays Hari',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: tierColor,
-                    fontSize: compact ? 12 : 13,
-                  ),
-            ),
-            if (!compact) ...[
+    return Semantics(
+      button: onTap != null,
+      label: 'Streak $streakDays hari, tier ${tier.label}',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(VeloTheme.radius),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 12 : 14,
+            vertical: 8,
+          ),
+          decoration: BoxDecoration(
+            color: palette.surfaceElevated,
+            borderRadius: BorderRadius.circular(VeloTheme.radius),
+            border: Border.all(color: palette.borderSubtle),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.local_fire_department_rounded,
+                size: 18,
+                color: tierColor,
+              ),
               const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: tierColor.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
+              Text(
+                '$streakDays Hari',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              if (!compact) ...[
+                const SizedBox(width: 8),
+                Text(
                   tier.label,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: tierColor,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
                       ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

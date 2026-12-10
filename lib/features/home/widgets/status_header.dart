@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/velo_colors.dart';
+import '../../../core/theme/velo_theme.dart';
 import '../../../core/theme/velo_typography.dart';
+import '../../../core/widgets/flame_badge.dart';
 import '../../../data/models/user_model.dart';
 
 class StatusHeader extends StatelessWidget {
@@ -34,17 +36,14 @@ class StatusHeader extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: palette.dustyPurpleSoft,
+            color: palette.surfaceElevated,
             shape: BoxShape.circle,
-            border: Border.all(color: palette.dustyPurple),
+            border: Border.all(color: palette.borderSubtle),
           ),
           alignment: Alignment.center,
           child: Text(
             user.initials,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: palette.heroLavenderCard,
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
         const SizedBox(width: 12),
@@ -66,63 +65,41 @@ class StatusHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        InkWell(
+        FlameBadge(
+          streakDays: user.streakDays,
+          compact: true,
           onTap: onTapFlame,
-          borderRadius: BorderRadius.circular(999),
+        ),
+        const SizedBox(width: 6),
+        Semantics(
+          label: 'Saldo ${numFmt.format(user.coins)} koin',
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: palette.surfaceCard,
-              borderRadius: BorderRadius.circular(999),
+              color: palette.surfaceElevated,
+              borderRadius: BorderRadius.circular(VeloTheme.radius),
               border: Border.all(color: palette.borderSubtle),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 16,
-                  color: palette.coinGold,
+                  Icons.monetization_on_rounded,
+                  size: 18,
+                  color: palette.amberText,
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  '${user.streakDays}',
+                  numFmt.format(user.coins),
                   style: VeloTypography.tabularMetric(
                     Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: palette.textPrimary,
+                          color: palette.amberText,
                         ),
                   ),
                 ),
               ],
             ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: palette.surfaceCard,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: palette.borderSubtle),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.monetization_on_rounded,
-                size: 16,
-                color: palette.coinGold,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                numFmt.format(user.coins),
-                style: VeloTypography.tabularMetric(
-                  Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: palette.coinGold,
-                      ),
-                ),
-              ),
-            ],
           ),
         ),
       ],

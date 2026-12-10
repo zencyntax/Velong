@@ -26,6 +26,16 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Velo memerlukan lokasi GPS untuk merekam rute olahraga dan Fog of War.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Velo memerlukan lokasi di latar belakang agar rekaman olahraga tetap berjalan saat layar mati.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Velo memerlukan akses galeri untuk melampirkan foto pada postingan aktivitas.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -4,9 +4,8 @@ import 'package:latlong2/latlong.dart';
 
 import '../../data/models/activity_session_model.dart';
 import '../theme/velo_colors.dart';
+import '../theme/velo_theme.dart';
 
-/// Interactive route map styled to match the Stitch AI dark/light vector aesthetic,
-/// with optional OpenStreetMap tile overlay when online.
 class VeloRouteMap extends StatelessWidget {
   const VeloRouteMap({
     super.key,
@@ -15,7 +14,8 @@ class VeloRouteMap extends StatelessWidget {
     this.zoom = 15.2,
     this.interactive = true,
     this.showTiles = true,
-    this.borderRadius = 20,
+    this.borderRadius = VeloTheme.radius,
+    this.mapController,
   });
 
   final List<RoutePoint> points;
@@ -24,8 +24,9 @@ class VeloRouteMap extends StatelessWidget {
   final bool interactive;
   final bool showTiles;
   final double borderRadius;
+  final MapController? mapController;
 
-  static const _defaultCenter = LatLng(-6.2088, 106.8456);
+  static const defaultCenter = LatLng(-6.2088, 106.8456);
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ class VeloRouteMap extends StatelessWidget {
         ? latLngs.last
         : (center != null
             ? LatLng(center!.latitude, center!.longitude)
-            : _defaultCenter);
+            : defaultCenter);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
@@ -46,15 +47,15 @@ class VeloRouteMap extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           CustomPaint(
-            painter: _StitchVectorMapPainter(
-              background: palette.bgPrimary,
-              streetColor: palette.surfaceCard,
-              avenueColor: palette.surfaceElevated,
-              parkColor: palette.dustyPurpleSoft,
+            painter: _MapCanvasPainter(
+              background: palette.surfaceElevated,
+              roadColor: palette.bgPrimary,
+              parkColor: palette.stepsContainer,
               waterColor: palette.hydrationContainer,
             ),
           ),
           FlutterMap(
+            mapController: mapController,
             options: MapOptions(
               initialCenter: mapCenter,
               initialZoom: zoom,
@@ -64,24 +65,19 @@ class VeloRouteMap extends StatelessWidget {
             ),
             children: [
               if (showTiles)
-                Opacity(
-                  opacity: Theme.of(context).brightness == Brightness.dark
-                      ? 0.25
-                      : 0.75,
-                  child: TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'app.velo.fitness',
-                    evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
-                  ),
+                TileLayer(
+                  urlTemplate:
+                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'app.velo.fitness',
+                  evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
                 ),
               if (latLngs.length >= 2)
                 PolylineLayer(
                   polylines: [
                     Polyline(
                       points: latLngs,
-                      strokeWidth: 5.5,
-                      color: palette.brandPrimary,
+                      strokeWidth: 5,
+                      color: palette.brandAccent,
                     ),
                   ],
                 ),
@@ -90,33 +86,31 @@ class VeloRouteMap extends StatelessWidget {
                   if (latLngs.isNotEmpty)
                     Marker(
                       point: latLngs.first,
-                      width: 18,
-                      height: 18,
+                      width: 16,
+                      height: 16,
                       child: _RoutePin(
-                        color: palette.dustyPurpleLight,
+                        color: palette.stepsText,
                         borderColor: palette.bgPrimary,
                       ),
                     ),
                   if (latLngs.length > 1)
                     Marker(
                       point: latLngs.last,
-                      width: 28,
-                      height: 28,
+                      width: 18,
+                      height: 18,
                       child: _RoutePin(
-                        color: palette.brandPrimary,
+                        color: palette.brandAccent,
                         borderColor: palette.bgPrimary,
-                        pulsing: true,
                       ),
                     ),
                   if (latLngs.isEmpty)
                     Marker(
                       point: mapCenter,
-                      width: 34,
-                      height: 34,
+                      width: 18,
+                      height: 18,
                       child: _RoutePin(
-                        color: palette.brandPrimary,
+                        color: palette.brandAccent,
                         borderColor: palette.bgPrimary,
-                        pulsing: true,
                       ),
                     ),
                 ],
@@ -133,44 +127,33 @@ class _RoutePin extends StatelessWidget {
   const _RoutePin({
     required this.color,
     required this.borderColor,
-    this.pulsing = false,
   });
 
   final Color color;
   final Color borderColor;
-  final bool pulsing;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: pulsing ? color.withValues(alpha: 0.24) : Colors.transparent,
-      ),
-      padding: EdgeInsets.all(pulsing ? 6 : 1),
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color,
-          border: Border.all(color: borderColor, width: 2.5),
-        ),
+        color: color,
+        border: Border.all(color: borderColor, width: 2.5),
       ),
     );
   }
 }
 
-class _StitchVectorMapPainter extends CustomPainter {
-  const _StitchVectorMapPainter({
+class _MapCanvasPainter extends CustomPainter {
+  const _MapCanvasPainter({
     required this.background,
-    required this.streetColor,
-    required this.avenueColor,
+    required this.roadColor,
     required this.parkColor,
     required this.waterColor,
   });
 
   final Color background;
-  final Color streetColor;
-  final Color avenueColor;
+  final Color roadColor;
   final Color parkColor;
   final Color waterColor;
 
@@ -178,57 +161,60 @@ class _StitchVectorMapPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = background);
 
-    // Subtle blocks like Stitch SVG
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
-          size.width * 0.52,
-          size.height * 0.24,
-          size.width * 0.22,
-          size.height * 0.16,
+          size.width * 0.56,
+          size.height * 0.22,
+          size.width * 0.24,
+          size.height * 0.22,
         ),
-        const Radius.circular(12),
+        const Radius.circular(18),
       ),
-      Paint()..color = parkColor.withValues(alpha: 0.75),
+      Paint()..color = parkColor,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
-          size.width * 0.06,
-          size.height * 0.48,
-          size.width * 0.13,
-          size.height * 0.18,
+          size.width * 0.08,
+          size.height * 0.52,
+          size.width * 0.16,
+          size.height * 0.22,
         ),
-        const Radius.circular(10),
+        const Radius.circular(18),
       ),
-      Paint()..color = waterColor.withValues(alpha: 0.75),
+      Paint()..color = waterColor,
     );
 
-    final streetPaint = Paint()
-      ..color = streetColor
-      ..strokeWidth = 6;
-    for (final yRatio in [0.22, 0.45, 0.68, 0.86]) {
-      final y = size.height * yRatio;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), streetPaint);
-    }
-    for (final xRatio in [0.20, 0.48, 0.78]) {
-      final x = size.width * xRatio;
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), streetPaint);
-    }
-
-    final avenuePaint = Paint()
-      ..color = avenueColor
-      ..strokeWidth = 9
+    final roadPaint = Paint()
+      ..color = roadColor
+      ..strokeWidth = 7
       ..strokeCap = StrokeCap.round;
+
     canvas.drawLine(
-      Offset(size.width * 0.06, size.height * 0.92),
-      Offset(size.width * 0.88, size.height * 0.15),
-      avenuePaint,
+      Offset(0, size.height * 0.34),
+      Offset(size.width, size.height * 0.34),
+      roadPaint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height * 0.72),
+      Offset(size.width, size.height * 0.72),
+      roadPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.35, 0),
+      Offset(size.width * 0.35, size.height),
+      roadPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.12, size.height * 0.9),
+      Offset(size.width * 0.86, size.height * 0.14),
+      roadPaint,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _StitchVectorMapPainter oldDelegate) =>
+  bool shouldRepaint(covariant _MapCanvasPainter oldDelegate) =>
       oldDelegate.background != background ||
-      oldDelegate.streetColor != streetColor;
+      oldDelegate.roadColor != roadColor;
 }

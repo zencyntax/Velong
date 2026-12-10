@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/network/connectivity_service.dart';
 import '../../core/theme/velo_colors.dart';
+import '../../core/theme/velo_theme.dart';
 import '../profile/providers/activity_history_provider.dart';
 
-/// Floating pill 4-tab bottom navigation shell matching Stitch AI designs.
 class MainShellScreen extends ConsumerWidget {
   const MainShellScreen({
     super.key,
@@ -28,7 +28,7 @@ class MainShellScreen extends ConsumerWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Koneksi kembali! $synced aktivitas offline berhasil disinkronkan.',
+                'Koneksi kembali. $synced aktivitas offline berhasil disinkronkan.',
               ),
             ),
           );
@@ -62,55 +62,88 @@ class MainShellScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-        child: Container(
-          height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: palette.surfaceCard,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: palette.borderSubtle),
-          ),
-          child: Row(
-            children: List.generate(items.length, (index) {
-              final item = items[index];
-              final selected = currentIndex == index;
-              final color =
-                  selected ? palette.brandPrimary : palette.textSecondary;
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: palette.surfaceCard,
+          border: Border(top: BorderSide(color: palette.borderSubtle)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 68,
+            child: Row(
+              children: List.generate(items.length, (index) {
+                final item = items[index];
+                final selected = currentIndex == index;
+                final fgColor =
+                    selected ? palette.brandAccent : palette.textSecondary;
 
-              return Expanded(
-                child: InkWell(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    navigationShell.goBranch(
-                      index,
-                      initialLocation: index == currentIndex,
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(999),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        selected ? item.activeIcon : item.icon,
-                        size: 22,
-                        color: color,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.label,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: color,
+                return Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: selected,
+                    label: 'Menu ${item.label}',
+                    child: InkWell(
+                      onTap: () {
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                        navigationShell.goBranch(
+                          index,
+                          initialLocation: index == currentIndex,
+                        );
+                      },
+                      focusColor: palette.focusRing.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(VeloTheme.radius),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? palette.brandAccentContainer
+                                    : Colors.transparent,
+                                borderRadius:
+                                    BorderRadius.circular(VeloTheme.radius),
+                              ),
+                              child: Icon(
+                                selected ? item.activeIcon : item.icon,
+                                size: 22,
+                                color: selected
+                                    ? palette.textPrimary
+                                    : fgColor,
+                              ),
                             ),
+                            const SizedBox(height: 2),
+                            Text(
+                              item.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelMedium
+                                  ?.copyWith(
+                                    color: selected
+                                        ? palette.textPrimary
+                                        : palette.textSecondary,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              );
-            }),
+                );
+              }),
+            ),
           ),
         ),
       ),

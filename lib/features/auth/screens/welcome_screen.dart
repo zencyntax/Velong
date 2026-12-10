@@ -1,11 +1,11 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/velo_colors.dart';
+import '../../../core/theme/velo_theme.dart';
+import '../../../core/widgets/velo_card.dart';
 import '../providers/auth_provider.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
@@ -21,19 +21,28 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
   static const _slides = [
     (
-      title: 'Mulai gerak bareng Velo',
+      accentWord: 'Bangun kebiasaan',
+      restTitle: 'sehat bersama Velo',
       subtitle:
-          'Pantau hidrasi, langkah harian, dan rute olahraga GPS dalam satu aplikasi yang seru.',
+          'Catat asupan air minum, target langkah harian, dan sesi olahraga GPS dalam satu aplikasi.',
+      icon: Icons.water_drop_rounded,
+      tag: 'Hidrasi & Langkah',
     ),
     (
-      title: 'Jaga hidrasi & langkahmu',
+      accentWord: 'Rekam rute',
+      restTitle: 'lari, sepeda, dan jalan',
       subtitle:
-          'Catat asupan air minum, kejar target langkah harian, dan klaim hadiah koin setiap hari.',
+          'Pantau jarak, pace, dan kalori secara langsung. Data tetap tersimpan saat koneksi terputus.',
+      icon: Icons.route_rounded,
+      tag: 'Aktivitas GPS',
     ),
     (
-      title: 'Tantangan bareng squad',
+      accentWord: 'Capai target',
+      restTitle: 'bareng squad Anda',
       subtitle:
-          'Kumpulkan poin mingguan bersama tim dan pertahankan nyala api streak tanpa putus.',
+          'Kumpulkan poin mingguan bersama teman satu tim dan jaga streak harian tetap aktif.',
+      icon: Icons.groups_rounded,
+      tag: 'Komunitas Squad',
     ),
   ];
 
@@ -61,279 +70,210 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     super.dispose();
   }
 
+  void _goToSlide(int index) {
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.veloColors;
     final authState = ref.watch(authProvider);
 
     return Scaffold(
-      backgroundColor: palette.bgPrimary,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: palette.heroLavenderCard,
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        right: -12,
-                        bottom: -12,
-                        child: IgnorePointer(
-                          child: SizedBox(
-                            width: 220,
-                            height: 220,
-                            child: CustomPaint(
-                              painter: _VeloGeometricEmblemPainter(
-                                strokeColor: palette.heroInk,
-                                centerFillColor: palette.coinGold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: List.generate(_slides.length, (i) {
-                                final active = _pageIndex == i;
-                                return GestureDetector(
-                                  onTap: () => _pageController.animateToPage(
-                                    i,
-                                    duration: const Duration(milliseconds: 240),
-                                    curve: Curves.easeOutCubic,
-                                  ),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    margin: const EdgeInsets.only(right: 4),
-                                    width: active ? 20 : 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: active
-                                          ? palette.heroInk
-                                          : palette.heroSubtext,
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ),
-                            const SizedBox(height: 18),
-                            Expanded(
-                              child: PageView.builder(
-                                controller: _pageController,
-                                itemCount: _slides.length,
-                                onPageChanged: (index) =>
-                                    setState(() => _pageIndex = index),
-                                itemBuilder: (context, index) {
-                                  final slide = _slides[index];
-                                  return Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        slide.title,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displayLarge
-                                            ?.copyWith(color: palette.heroInk),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      ConstrainedBox(
-                                        constraints:
-                                            const BoxConstraints(maxWidth: 280),
-                                        child: Text(
-                                          slide.subtitle,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color: palette.heroSubtext,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
-                child: Column(
+        child: VeloResponsiveContainer(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    FilledButton(
-                      onPressed: authState.isLoading
-                          ? null
-                          : () => context.push(RoutePaths.register),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(56),
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: palette.brandAccent,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text('Daftar Sekarang'),
+                      child: const Icon(
+                        Icons.directions_run_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 14,
-                      children: [
-                        InkWell(
-                          onTap: authState.isLoading
-                              ? null
-                              : () => context.push(RoutePaths.login),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 4,
-                            ),
-                            child: Text(
-                              'Masuk',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelLarge
-                                  ?.copyWith(color: palette.textPrimary),
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '·',
-                          style: TextStyle(
-                            color: palette.borderSubtle,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        InkWell(
-                          onTap: authState.isLoading
-                              ? null
-                              : () => ref
-                                  .read(authProvider.notifier)
-                                  .continueWithGoogle(isNewAccountHint: false),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 4,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.account_circle_outlined,
-                                  size: 18,
-                                  color: palette.textSecondary,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'Lanjutkan Google',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelLarge
-                                      ?.copyWith(color: palette.textSecondary),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(width: 10),
+                    Text(
+                      'Velo',
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: palette.surfaceElevated,
+                      borderRadius: BorderRadius.circular(VeloTheme.radius),
+                      border: Border.all(color: palette.borderSubtle),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: PageView.builder(
+                            controller: _pageController,
+                            itemCount: _slides.length,
+                            onPageChanged: (index) =>
+                                setState(() => _pageIndex = index),
+                            itemBuilder: (context, index) {
+                              final slide = _slides[index];
+                              return SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: palette.surfaceCard,
+                                        borderRadius: BorderRadius.circular(
+                                          VeloTheme.radius,
+                                        ),
+                                        border: Border.all(
+                                          color: palette.borderSubtle,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            slide.icon,
+                                            size: 18,
+                                            color: palette.stepsText,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            slide.tag,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelMedium
+                                                ?.copyWith(
+                                                  color: palette.textPrimary,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    Text.rich(
+                                      TextSpan(
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displaySmall,
+                                        children: [
+                                          TextSpan(
+                                            text: '${slide.accentWord}\n',
+                                            style: TextStyle(
+                                              color: palette.stepsText,
+                                            ),
+                                          ),
+                                          TextSpan(text: slide.restTitle),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    Text(
+                                      slide.subtitle,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                            color: palette.textSecondary,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: List.generate(_slides.length, (i) {
+                            final active = _pageIndex == i;
+                            return Semantics(
+                              button: true,
+                              selected: active,
+                              label: 'Slide ${i + 1} dari ${_slides.length}',
+                              child: InkWell(
+                                onTap: () => _goToSlide(i),
+                                borderRadius:
+                                    BorderRadius.circular(VeloTheme.radius),
+                                child: SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Center(
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 180),
+                                      width: active ? 24 : 8,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                        color: active
+                                            ? palette.ctaBackground
+                                            : palette.borderSubtle,
+                                        borderRadius: BorderRadius.circular(
+                                          VeloTheme.radius,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: authState.isLoading
+                      ? null
+                      : () => context.push(RoutePaths.register),
+                  child: const Text('Daftar Akun'),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: authState.isLoading
+                      ? null
+                      : () => context.push(RoutePaths.login),
+                  child: const Text('Masuk ke Velo'),
+                ),
+                const SizedBox(height: 10),
+                TextButton.icon(
+                  onPressed: authState.isLoading
+                      ? null
+                      : () => ref
+                          .read(authProvider.notifier)
+                          .continueWithGoogle(isNewAccountHint: false),
+                  icon: const Icon(Icons.account_circle_outlined, size: 20),
+                  label: const Text('Lanjutkan dengan Google'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
-
-class _VeloGeometricEmblemPainter extends CustomPainter {
-  const _VeloGeometricEmblemPainter({
-    required this.strokeColor,
-    required this.centerFillColor,
-  });
-
-  final Color strokeColor;
-  final Color centerFillColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.61, size.height * 0.61);
-    final radius = size.width * 0.43;
-
-    final ringPaint = Paint()
-      ..color = strokeColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 11;
-
-    final spokePaint = Paint()
-      ..color = strokeColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 9.5
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawCircle(center, radius, ringPaint);
-
-    // Horizontal & vertical spokes
-    canvas.drawLine(
-      Offset(center.dx, center.dy - radius),
-      Offset(center.dx, center.dy + radius),
-      spokePaint,
-    );
-    canvas.drawLine(
-      Offset(center.dx - radius, center.dy),
-      Offset(center.dx + radius, center.dy),
-      spokePaint,
-    );
-
-    // Diagonal spokes
-    final diag = radius * math.cos(math.pi / 4);
-    canvas.drawLine(
-      Offset(center.dx - diag, center.dy - diag),
-      Offset(center.dx + diag, center.dy + diag),
-      spokePaint,
-    );
-    canvas.drawLine(
-      Offset(center.dx + diag, center.dy - diag),
-      Offset(center.dx - diag, center.dy + diag),
-      spokePaint,
-    );
-
-    final innerRadius = size.width * 0.11;
-    final fillPaint = Paint()
-      ..color = centerFillColor
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, innerRadius, fillPaint);
-    canvas.drawCircle(
-      center,
-      innerRadius,
-      Paint()
-        ..color = strokeColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 9.5,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _VeloGeometricEmblemPainter oldDelegate) =>
-      oldDelegate.strokeColor != strokeColor ||
-      oldDelegate.centerFillColor != centerFillColor;
 }

@@ -3,12 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/velo_colors.dart';
+import '../../../core/theme/velo_theme.dart';
 import '../../../core/theme/velo_typography.dart';
 import '../../../core/widgets/velo_card.dart';
 import '../../../data/models/squad_model.dart';
 import '../providers/squad_provider.dart';
 
-/// Matches Stitch AI `code (10).html`: Team header, collective target, segmented Leaderboard (with podium) & Feed.
 class SquadScreen extends ConsumerStatefulWidget {
   const SquadScreen({super.key});
 
@@ -31,7 +31,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
         return Consumer(
           builder: (context, ref, _) {
             final state = ref.watch(squadProvider);
-            return Padding(
+            return VeloResponsiveContainer(
               padding: EdgeInsets.fromLTRB(
                 20,
                 8,
@@ -55,6 +55,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                   TextField(
                     controller: controller,
                     textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.done,
                     decoration: InputDecoration(
                       labelText: 'Nama Squad',
                       hintText: 'Contoh: Jakarta Pace Club',
@@ -96,7 +97,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
         return Consumer(
           builder: (context, ref, _) {
             final state = ref.watch(squadProvider);
-            return Padding(
+            return VeloResponsiveContainer(
               padding: EdgeInsets.fromLTRB(
                 20,
                 8,
@@ -120,6 +121,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                   TextField(
                     controller: controller,
                     textCapitalization: TextCapitalization.characters,
+                    textInputAction: TextInputAction.done,
                     decoration: InputDecoration(
                       labelText: 'Kode Undangan',
                       hintText: 'VELO-2026',
@@ -150,6 +152,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
   }
 
   Future<void> _confirmLeave(Squad squad) async {
+    final palette = context.veloColors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -163,6 +166,11 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
             child: const Text('Batal'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: palette.dangerContainer,
+              foregroundColor: palette.dangerText,
+              side: BorderSide(color: palette.dangerText),
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Keluar'),
           ),
@@ -176,22 +184,26 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final squad = ref.watch(squadProvider).squad;
+    final squadState = ref.watch(squadProvider);
+    final squad = squadState.squad;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: squad == null
-            ? _EmptySquadView(
-                onCreate: _showCreateSquadDialog,
-                onJoin: _showJoinSquadDialog,
-              )
-            : _JoinedSquadView(
-                squad: squad,
-                tabIndex: _tabIndex,
-                onTabChanged: (index) => setState(() => _tabIndex = index),
-                onLeave: () => _confirmLeave(squad),
-              ),
+        child: VeloResponsiveContainer(
+          child: squad == null
+              ? _EmptySquadView(
+                  isLoading: squadState.isLoading,
+                  onCreate: _showCreateSquadDialog,
+                  onJoin: _showJoinSquadDialog,
+                )
+              : _JoinedSquadView(
+                  squad: squad,
+                  tabIndex: _tabIndex,
+                  onTabChanged: (index) => setState(() => _tabIndex = index),
+                  onLeave: () => _confirmLeave(squad),
+                ),
+        ),
       ),
     );
   }
@@ -199,10 +211,12 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
 
 class _EmptySquadView extends StatelessWidget {
   const _EmptySquadView({
+    required this.isLoading,
     required this.onCreate,
     required this.onJoin,
   });
 
+  final bool isLoading;
   final VoidCallback onCreate;
   final VoidCallback onJoin;
 
@@ -210,22 +224,26 @@ class _EmptySquadView extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.veloColors;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 108),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
       children: [
-        const SizedBox(height: 16),
+        if (isLoading) ...[
+          const LinearProgressIndicator(),
+          const SizedBox(height: 16),
+        ] else
+          const SizedBox(height: 12),
         Center(
           child: Container(
-            width: 96,
-            height: 96,
+            width: 88,
+            height: 88,
             decoration: BoxDecoration(
-              color: palette.brandContainer,
+              color: palette.brandAccentContainer,
               shape: BoxShape.circle,
-              border: Border.all(color: palette.brandPrimary),
+              border: Border.all(color: palette.brandAccent),
             ),
             child: Icon(
               Icons.groups_rounded,
-              size: 48,
-              color: palette.brandPrimary,
+              size: 44,
+              color: palette.brandAccent,
             ),
           ),
         ),
@@ -241,14 +259,15 @@ class _EmptySquadView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         VeloCard(
           onTap: onCreate,
+          semanticLabel: 'Buat Squad Baru',
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor: palette.brandContainer,
-                child: Icon(Icons.add_rounded, color: palette.brandPrimary),
+                backgroundColor: palette.brandAccentContainer,
+                child: Icon(Icons.add_rounded, color: palette.brandAccent),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -273,13 +292,14 @@ class _EmptySquadView extends StatelessWidget {
         const SizedBox(height: 12),
         VeloCard(
           onTap: onJoin,
+          semanticLabel: 'Gabung Squad',
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor: palette.dustyPurpleSoft,
+                backgroundColor: palette.hydrationContainer,
                 child: Icon(
                   Icons.group_add_rounded,
-                  color: palette.dustyPurpleLight,
+                  color: palette.hydrationText,
                 ),
               ),
               const SizedBox(width: 14),
@@ -325,10 +345,11 @@ class _JoinedSquadView extends StatelessWidget {
     final palette = context.veloColors;
     final leaderboard = squad.sortedLeaderboard;
     final top3 = leaderboard.take(3).toList();
-    final rest = leaderboard.length > 3 ? leaderboard.sublist(3) : <SquadMember>[];
+    final rest =
+        leaderboard.length > 3 ? leaderboard.sublist(3) : <SquadMember>[];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 108),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
       children: [
         Row(
           children: [
@@ -347,46 +368,61 @@ class _JoinedSquadView extends StatelessWidget {
                 ],
               ),
             ),
-            InkWell(
-              onTap: () {
-                Clipboard.setData(ClipboardData(text: squad.inviteCode));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content:
-                        Text('Kode undangan ${squad.inviteCode} disalin.'),
+            const SizedBox(width: 8),
+            Semantics(
+              button: true,
+              label: 'Salin kode undangan ${squad.inviteCode}',
+              child: Material(
+                color: palette.surfaceElevated,
+                borderRadius: BorderRadius.circular(VeloTheme.radius),
+                child: InkWell(
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: squad.inviteCode));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content:
+                            Text('Kode undangan ${squad.inviteCode} disalin.'),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(VeloTheme.radius),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(VeloTheme.radius),
+                      border: Border.all(color: palette.borderSubtle),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.content_copy_rounded,
+                          size: 16,
+                          color: palette.textPrimary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          squad.inviteCode,
+                          style:
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
+                                    color: palette.textPrimary,
+                                  ),
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              },
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: palette.brandContainer,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.content_copy_rounded,
-                      size: 15,
-                      color: palette.onBrandContainer,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      squad.inviteCode,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: palette.onBrandContainer,
-                          ),
-                    ),
-                  ],
                 ),
               ),
             ),
+            const SizedBox(width: 4),
             IconButton(
               tooltip: 'Keluar dari Squad',
               onPressed: onLeave,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               icon: Icon(
                 Icons.logout_rounded,
                 size: 20,
@@ -397,34 +433,39 @@ class _JoinedSquadView extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         VeloCard(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Target Kolektif Tim',
-                    style: Theme.of(context).textTheme.labelLarge,
+                  Expanded(
+                    child: Text(
+                      'Target Kolektif Tim',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${squad.totalWeeklyPoints} / ${squad.weeklyGoalPoints} poin',
                     style: VeloTypography.tabularMetric(
                       Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: palette.brandPrimary,
+                            color: palette.textPrimary,
                           ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               ClipRRect(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(VeloTheme.radius),
                 child: LinearProgressIndicator(
                   value: squad.weeklyGoalProgress,
                   minHeight: 10,
                   backgroundColor: palette.surfaceElevated,
-                  valueColor: AlwaysStoppedAnimation(palette.brandPrimary),
+                  valueColor: AlwaysStoppedAnimation(palette.brandAccent),
                 ),
               ),
             ],
@@ -435,7 +476,7 @@ class _JoinedSquadView extends StatelessWidget {
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: palette.surfaceElevated,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(VeloTheme.radius),
             border: Border.all(color: palette.borderSubtle),
           ),
           child: Row(
@@ -469,7 +510,7 @@ class _JoinedSquadView extends StatelessWidget {
                       rank: 2,
                       member: top3[1],
                       avatarBg: palette.hydrationContainer,
-                      avatarFg: palette.hydrationAccent,
+                      avatarFg: palette.hydrationText,
                     ),
                   ),
                 if (top3.length >= 2) const SizedBox(width: 8),
@@ -477,8 +518,8 @@ class _JoinedSquadView extends StatelessWidget {
                   child: _PodiumCard(
                     rank: 1,
                     member: top3[0],
-                    avatarBg: palette.brandPrimary,
-                    avatarFg: palette.onBrandPrimary,
+                    avatarBg: palette.ctaBackground,
+                    avatarFg: palette.ctaForeground,
                     isFirst: true,
                   ),
                 ),
@@ -489,7 +530,7 @@ class _JoinedSquadView extends StatelessWidget {
                       rank: 3,
                       member: top3[2],
                       avatarBg: palette.stepsContainer,
-                      avatarFg: palette.stepsAccent,
+                      avatarFg: palette.stepsText,
                     ),
                   ),
               ],
@@ -502,15 +543,15 @@ class _JoinedSquadView extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: VeloCard(
                 borderColor:
-                    member.isCurrentUser ? palette.brandPrimary : null,
+                    member.isCurrentUser ? palette.brandAccent : null,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 10,
+                  vertical: 12,
                 ),
                 child: Row(
                   children: [
                     SizedBox(
-                      width: 22,
+                      width: 24,
                       child: Text(
                         '$rank',
                         style: VeloTypography.tabularMetric(
@@ -556,10 +597,14 @@ class _JoinedSquadView extends StatelessWidget {
             );
           }),
         ] else if (squad.feed.isEmpty)
-          const Center(
+          VeloCard(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Text('Belum ada aktivitas terbaru di squad ini.'),
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                'Belum ada aktivitas terbaru di squad ini.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ),
           )
         else
@@ -571,8 +616,8 @@ class _JoinedSquadView extends StatelessWidget {
                 child: Row(
                   children: [
                     Container(
-                      width: 38,
-                      height: 38,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
                         color: palette.hydrationContainer,
                         shape: BoxShape.circle,
@@ -581,11 +626,11 @@ class _JoinedSquadView extends StatelessWidget {
                       child: Text(
                         item.memberInitials,
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: palette.hydrationAccent,
+                              color: palette.hydrationText,
                             ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -601,13 +646,14 @@ class _JoinedSquadView extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       '${item.distanceKm.toStringAsFixed(2).replaceAll('.', ',')} km',
                       style: VeloTypography.tabularMetric(
                         Theme.of(context)
                             .textTheme
                             .labelLarge
-                            ?.copyWith(color: palette.brandPrimary),
+                            ?.copyWith(color: palette.textPrimary),
                       ),
                     ),
                   ],
@@ -634,22 +680,31 @@ class _SegmentButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.veloColors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? palette.surfaceCard : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: selected ? palette.textPrimary : palette.textSecondary,
-              ),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: selected ? palette.surfaceCard : Colors.transparent,
+        borderRadius: BorderRadius.circular(VeloTheme.radius),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(VeloTheme.radius),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: selected
+                        ? palette.textPrimary
+                        : palette.textSecondary,
+                  ),
+            ),
+          ),
         ),
       ),
     );
@@ -677,13 +732,13 @@ class _PodiumCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: 8,
-        vertical: isFirst ? 16 : 10,
+        vertical: isFirst ? 16 : 12,
       ),
       decoration: BoxDecoration(
-        color: isFirst ? palette.brandContainer : palette.surfaceCard,
-        borderRadius: BorderRadius.circular(20),
+        color: isFirst ? palette.amberContainer : palette.surfaceCard,
+        borderRadius: BorderRadius.circular(VeloTheme.radius),
         border: Border.all(
-          color: isFirst ? palette.coinGold : palette.borderSubtle,
+          color: isFirst ? palette.amberText : palette.borderSubtle,
         ),
       ),
       child: Column(
@@ -692,7 +747,7 @@ class _PodiumCard extends StatelessWidget {
             Icon(
               Icons.emoji_events_rounded,
               size: 20,
-              color: palette.onBrandContainer,
+              color: palette.amberText,
             )
           else
             Container(
@@ -732,18 +787,14 @@ class _PodiumCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: isFirst
-                      ? palette.onBrandContainer
-                      : palette.textPrimary,
+                  color: palette.textPrimary,
                 ),
           ),
           Text(
             '${member.weeklyDistanceKm.toStringAsFixed(1).replaceAll('.', ',')} km',
             style: VeloTypography.tabularMetric(
               Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: isFirst
-                        ? palette.onBrandContainer
-                        : palette.textSecondary,
+                    color: isFirst ? palette.amberText : palette.textSecondary,
                   ),
             ),
           ),

@@ -59,13 +59,13 @@ enum FlameTier {
       case FlameTier.none:
         return palette.textSecondary;
       case FlameTier.spark:
-        return palette.flameTier1;
+        return palette.amberText;
       case FlameTier.blaze:
-        return palette.flameTier2;
+        return palette.brandAccent;
       case FlameTier.inferno:
-        return palette.flameTier3;
+        return palette.plumAccent;
       case FlameTier.legend:
-        return palette.flameTier4;
+        return palette.irisAccent;
     }
   }
 }

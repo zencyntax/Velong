@@ -62,12 +62,12 @@ class LocalPrefs {
   ThemeMode getThemeMode() {
     final value = _prefs.getString(_kThemeMode);
     switch (value) {
-      case 'light':
-        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
       case 'system':
         return ThemeMode.system;
       default:
-        return ThemeMode.dark;
+        return ThemeMode.light;
     }
   }
 

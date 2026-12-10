@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/velo_colors.dart';
+import '../theme/velo_theme.dart';
 
-/// Amber banner surfaced whenever the app is operating in simulated/real offline mode.
 class OfflineBanner extends StatelessWidget {
   const OfflineBanner({
     super.key,
@@ -18,43 +18,43 @@ class OfflineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.veloColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: palette.offlineAmber.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.offlineAmber.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.cloud_off_rounded,
-            size: 18,
-            color: palette.offlineAmber,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: palette.textPrimary,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                  ),
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: palette.amberContainer,
+          borderRadius: BorderRadius.circular(VeloTheme.radius),
+          border: Border.all(color: palette.amberText.withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.cloud_off_rounded,
+              size: 20,
+              color: palette.amberText,
             ),
-          ),
-          if (actionLabel != null && onAction != null)
-            TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(
-                foregroundColor: palette.offlineAmber,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                minimumSize: const Size(0, 32),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: palette.textPrimary,
+                    ),
               ),
-              child: Text(actionLabel!),
             ),
-        ],
+            if (actionLabel != null && onAction != null)
+              TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  foregroundColor: palette.amberText,
+                  minimumSize: const Size(44, 44),
+                ),
+                child: Text(actionLabel!),
+              ),
+          ],
+        ),
       ),
     );
   }

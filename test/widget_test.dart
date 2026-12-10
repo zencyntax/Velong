@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -63,7 +64,15 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  Future<ProviderContainer> pumpVeloApp(WidgetTester tester) async {
+  Future<ProviderContainer> pumpVeloApp(
+    WidgetTester tester, {
+    Size viewportSize = const Size(412, 915),
+  }) async {
+    tester.view.physicalSize = viewportSize;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final localPrefs = LocalPrefs(prefs);
@@ -98,16 +107,16 @@ void main() {
   }
 
   testWidgets(
-      'Stitch full flow: Welcome -> Login -> Beranda -> Streak -> Aktivitas -> Squad -> Profil -> Detail -> Session Expiry',
+      'Velo full flow: Welcome -> Login -> Beranda -> Streak -> Aktivitas -> Squad -> Profil -> Theme -> Detail -> Session Expiry',
       (WidgetTester tester) async {
     await pumpVeloApp(tester);
 
-    // 1. Stitch Welcome Screen
-    expect(find.text('Mulai gerak bareng Velo'), findsOneWidget);
-    expect(find.text('Daftar Sekarang'), findsOneWidget);
+    // 1. Welcome Screen
+    expect(find.textContaining('sehat bersama Velo'), findsOneWidget);
+    expect(find.text('Daftar Akun'), findsOneWidget);
 
     // 2. Login + Forgot Password flow
-    await tester.tap(find.text('Masuk'));
+    await tester.tap(find.text('Masuk ke Velo'));
     await tester.pumpAndSettle();
     expect(find.text('Selamat datang kembali'), findsOneWidget);
 
@@ -128,26 +137,30 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
-    // 3. Stitch Beranda Bento + Skor Harian + Streak Evolution Modal
+    // 3. Beranda: Skor Harian + Hidrasi + Streak Evolution Dialog + Escape dismiss
     expect(find.text('Skor Harian'), findsOneWidget);
-    expect(find.text('/ 2.000 ml'), findsOneWidget);
+    expect(find.text('0 / 2.000 ml'), findsOneWidget);
     expect(find.text('Misi Harian'), findsOneWidget);
 
-    await tester.tap(find.text('+250'));
+    await tester.tap(find.text('+250 ml'));
     await tester.pumpAndSettle();
-    expect(find.text('250'), findsOneWidget);
+    expect(find.text('250 / 2.000 ml'), findsOneWidget);
 
-    // Open Streak Evolution Pop-up
-    await tester.tap(find.text('7'));
+    await tester.tap(find.text('7 Hari'));
     await tester.pumpAndSettle();
     expect(find.text('Evolusi Api Streak'), findsOneWidget);
-    await tester.tap(find.text('Keren, Lanjutkan'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
+    expect(find.text('Evolusi Api Streak'), findsNothing);
 
     // 4. Aktivitas Prep -> Live Tracking -> Summary -> Save
     await tester.tap(find.text('Aktivitas'));
     await tester.pumpAndSettle();
     expect(find.text('Pilih Jenis Olahraga'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Pusatkan lokasi GPS'));
+    await tester.pumpAndSettle();
+    expect(find.text('GPS Siap · Dipusatkan'), findsOneWidget);
 
     await tester.tap(find.text('Mulai Lari'));
     await tester.pumpAndSettle();
@@ -161,13 +174,13 @@ void main() {
 
     await tester.tap(find.text('Selesai'));
     await tester.pumpAndSettle();
-    expect(find.text('Sesi Selesai!'), findsOneWidget);
+    expect(find.text('Sesi Selesai'), findsOneWidget);
 
     await tester.tap(find.text('Simpan Aktivitas'));
     await tester.pumpAndSettle();
     expect(find.text('Pilih Jenis Olahraga'), findsOneWidget);
 
-    // 5. Squad tab (Podium + Feed)
+    // 5. Squad tab (Podium + Linimasa)
     await tester.tap(find.text('Squad'));
     await tester.pumpAndSettle();
     expect(find.text('Velo Runners JKT'), findsOneWidget);
@@ -176,9 +189,10 @@ void main() {
     await tester.tap(find.text('Linimasa'));
     await tester.pumpAndSettle();
 
-    // 6. Profil tab -> Activity Detail -> Back -> Session Expiry
+    // 6. Profil tab -> Theme Toggle -> Activity Detail -> Back -> Session Expiry
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
+    expect(find.text('Target Harian Hari Ini'), findsOneWidget);
     expect(find.text('Riwayat Kegiatan'), findsOneWidget);
 
     final profileScrollable = find
@@ -187,9 +201,21 @@ void main() {
           matching: find.byType(Scrollable),
         )
         .first;
+
+    // Switch to Dark Theme and back to Light Theme cleanly
+    await tester.scrollUntilVisible(
+      find.text('Tema Tampilan'),
+      150,
+      scrollable: profileScrollable,
+    );
+    await tester.tap(find.text('Gelap'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terang'));
+    await tester.pumpAndSettle();
+
     await tester.scrollUntilVisible(
       find.text('Lari Pagi GBK'),
-      150,
+      -150,
       scrollable: profileScrollable,
     );
     await tester.ensureVisible(find.text('Lari Pagi GBK'));
@@ -217,14 +243,19 @@ void main() {
     await tester.tap(find.text('Simulasikan Sesi Kedaluwarsa'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Mulai gerak bareng Velo'), findsOneWidget);
+    expect(find.textContaining('sehat bersama Velo'), findsOneWidget);
   });
 
-  testWidgets('Stitch Register -> Initial Goals ("Langkah 2 dari 2") -> Beranda',
+  testWidgets(
+      'Narrow mobile 360x640 Register -> Initial Goals ("Langkah 2 dari 2") -> Keyboard Tab -> Beranda',
       (WidgetTester tester) async {
-    await pumpVeloApp(tester);
+    await pumpVeloApp(tester, viewportSize: const Size(360, 640));
 
-    await tester.tap(find.text('Daftar Sekarang'));
+    // Verify Tab focus traversal does not throw on Welcome Screen
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+
+    await tester.tap(find.text('Daftar Akun'));
     await tester.pumpAndSettle();
     expect(find.text('Buat akun Velo'), findsOneWidget);
     expect(find.text('Langkah 1 dari 2'), findsOneWidget);

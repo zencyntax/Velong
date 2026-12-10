@@ -5,13 +5,14 @@ import 'package:intl/intl.dart';
 
 import '../../../core/network/connectivity_service.dart';
 import '../../../core/theme/velo_colors.dart';
+import '../../../core/theme/velo_theme.dart';
 import '../../../core/theme/velo_typography.dart';
 import '../../../core/widgets/offline_banner.dart';
+import '../../../core/widgets/velo_card.dart';
 import '../../../core/widgets/velo_route_map.dart';
 import '../../../data/models/activity_session_model.dart';
 import '../../profile/providers/activity_history_provider.dart';
 
-/// Matches Stitch AI `code (9).html`: Workout summary header, route map card, form, and sync banner.
 class WorkoutSummaryScreen extends ConsumerStatefulWidget {
   const WorkoutSummaryScreen({
     super.key,
@@ -64,7 +65,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
         content: Text(
           isPending
               ? 'Disimpan offline di perangkat. Akan otomatis tersinkron saat online.'
-              : 'Aktivitas tersimpan & dibagikan ke linimasa Squad!',
+              : 'Aktivitas tersimpan dan dibagikan ke linimasa Squad.',
         ),
       ),
     );
@@ -80,189 +81,191 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: palette.stepsContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.check_rounded,
-                    size: 20,
-                    color: palette.stepsAccent,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Sesi Selesai!',
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      Text(
-                        dateText,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: palette.brandContainer,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '+60 Koin',
-                    style: VeloTypography.tabularMetric(
-                      Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: palette.onBrandContainer,
-                          ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              decoration: BoxDecoration(
-                color: palette.surfaceCard,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: palette.borderSubtle),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
+        child: VeloResponsiveContainer(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+            children: [
+              Row(
                 children: [
-                  SizedBox(
-                    height: 176,
-                    child: VeloRouteMap(
-                      points: draft.routePoints,
-                      interactive: false,
-                      borderRadius: 0,
-                      showTiles: widget.showMapTiles && isOnline,
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: palette.stepsContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 20,
+                      color: palette.stepsText,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: palette.borderSubtle),
-                      ),
-                    ),
-                    child: Row(
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: _SummaryStat(
-                            label: 'Jarak',
-                            value:
-                                '${draft.distanceKm.toStringAsFixed(2).replaceAll('.', ',')} km',
-                          ),
+                        Text(
+                          'Sesi Selesai',
+                          style: Theme.of(context).textTheme.headlineSmall,
                         ),
-                        Expanded(
-                          child: _SummaryStat(
-                            label: 'Durasi',
-                            value: draft.formattedDuration,
-                          ),
-                        ),
-                        Expanded(
-                          child: _SummaryStat(
-                            label: draft.sportType.prefersPaceMetric
-                                ? 'Pace'
-                                : 'Kecepatan',
-                            value: draft.formattedPaceOrSpeed,
-                          ),
+                        Text(
+                          dateText,
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
                     ),
                   ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.amberContainer,
+                      borderRadius: BorderRadius.circular(VeloTheme.radius),
+                    ),
+                    child: Text(
+                      '+60 Koin',
+                      style: VeloTypography.tabularMetric(
+                        Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: palette.amberText,
+                            ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Judul Aktivitas',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _titleController,
-              decoration: const InputDecoration(
-                hintText: 'Contoh: Lari Pagi',
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Catatan Singkat',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _notesController,
-              maxLines: 2,
-              decoration: const InputDecoration(
-                hintText: 'Bagaimana rasanya sesi hari ini?',
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (!isOnline)
-              const OfflineBanner(
-                message:
-                    'Offline — Aktivitas disimpan lokal dan akan otomatis tersinkron saat online.',
-              )
-            else
+              const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: palette.stepsContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  color: palette.surfaceCard,
+                  borderRadius: BorderRadius.circular(VeloTheme.radius),
+                  border: Border.all(color: palette.borderSubtle),
                 ),
-                child: Row(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
                   children: [
-                    Icon(
-                      Icons.cloud_done_rounded,
-                      size: 20,
-                      color: palette.stepsAccent,
+                    SizedBox(
+                      height: 176,
+                      child: VeloRouteMap(
+                        points: draft.routePoints,
+                        interactive: false,
+                        borderRadius: 0,
+                        showTiles: widget.showMapTiles && isOnline,
+                      ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Online — Tersimpan & langsung dibagikan ke linimasa Squad.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: palette.textPrimary,
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: palette.borderSubtle),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _SummaryStat(
+                              label: 'Jarak',
+                              value:
+                                  '${draft.distanceKm.toStringAsFixed(2).replaceAll('.', ',')} km',
                             ),
+                          ),
+                          Expanded(
+                            child: _SummaryStat(
+                              label: 'Durasi',
+                              value: draft.formattedDuration,
+                            ),
+                          ),
+                          Expanded(
+                            child: _SummaryStat(
+                              label: draft.sportType.prefersPaceMetric
+                                  ? 'Pace'
+                                  : 'Kecepatan',
+                              value: draft.formattedPaceOrSpeed,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-          ],
+              const SizedBox(height: 16),
+              TextField(
+                controller: _titleController,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Judul Aktivitas',
+                  hintText: 'Contoh: Lari Pagi',
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _notesController,
+                maxLines: 2,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  labelText: 'Catatan Singkat',
+                  hintText: 'Bagaimana rasanya sesi hari ini?',
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (!isOnline)
+                const OfflineBanner(
+                  message:
+                      'Offline: Aktivitas disimpan lokal dan akan otomatis tersinkron saat online.',
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: palette.stepsContainer,
+                    borderRadius: BorderRadius.circular(VeloTheme.radius),
+                    border: Border.all(
+                      color: palette.stepsText.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.cloud_done_rounded,
+                        size: 20,
+                        color: palette.stepsText,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Online: Tersimpan dan langsung dibagikan ke linimasa Squad.',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: palette.textPrimary,
+                                  ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: FilledButton(
-          onPressed: _saving ? null : _save,
-          child: _saving
-              ? SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: palette.onBrandPrimary,
-                  ),
-                )
-              : const Text('Simpan Aktivitas'),
+        child: VeloResponsiveContainer(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: FilledButton(
+            onPressed: _saving ? null : _save,
+            child: _saving
+                ? SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: palette.ctaForeground,
+                    ),
+                  )
+                : const Text('Simpan Aktivitas'),
+          ),
         ),
       ),
     );
@@ -285,10 +288,14 @@ class _SummaryStat extends StatelessWidget {
       children: [
         Text(label, style: Theme.of(context).textTheme.labelMedium),
         const SizedBox(height: 2),
-        Text(
-          value,
-          style: VeloTypography.tabularMetric(
-            Theme.of(context).textTheme.titleLarge,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            style: VeloTypography.tabularMetric(
+              Theme.of(context).textTheme.titleLarge,
+            ),
           ),
         ),
       ],

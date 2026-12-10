@@ -25,52 +25,53 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       backgroundColor: palette.bgPrimary,
       body: SafeArea(
         child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Spacer(),
-              Container(
-                width: 88,
-                height: 88,
-                decoration: BoxDecoration(
-                  color: palette.brandPrimary,
-                  borderRadius: BorderRadius.circular(28),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Spacer(),
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: palette.brandAccent,
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  child: const Icon(
+                    Icons.directions_run_rounded,
+                    size: 32,
+                    color: Colors.white,
+                  ),
                 ),
-                child: Icon(
-                  Icons.bolt_rounded,
-                  size: 48,
-                  color: palette.onBrandPrimary,
+                const SizedBox(height: 16),
+                Text(
+                  'Velo',
+                  style: Theme.of(context).textTheme.displaySmall,
                 ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'VELO',
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      letterSpacing: 3,
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Kebiasaan sehat, langkah aktif, bareng squad.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const Spacer(),
-              SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.8,
-                  color: palette.brandPrimary,
+                const SizedBox(height: 8),
+                Text(
+                  'Pelacakan kebugaran, hidrasi, dan komunitas harian.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Memeriksa sesi...',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-              const SizedBox(height: 40),
-            ],
+                const Spacer(),
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.8,
+                    color: palette.brandAccent,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Memeriksa sesi...',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),
