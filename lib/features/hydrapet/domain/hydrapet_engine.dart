@@ -56,6 +56,9 @@ enum PetSpecies {
 }
 
 String petAssetPath(PetSpecies species, PetStage stage) =>
+    'assets/images/pets/${species.code}_${stage.name}.png';
+
+String petAssetFallbackPath(PetSpecies species, PetStage stage) =>
     'assets/images/pets/${species.code}_${stage.name}.jpeg';
 
 class PetInput {

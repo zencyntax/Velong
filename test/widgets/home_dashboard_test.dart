@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velo/core/theme/velo_theme.dart';
 import 'package:velo/core/widgets/two_tone_headline.dart';
+import 'package:velo/features/gamification/domain/streak_engine.dart';
 import 'package:velo/features/hydration/domain/hydration_model.dart';
 import 'package:velo/features/hydration/presentation/hydration_controller.dart';
 import 'package:velo/features/hydrapet/domain/hydrapet_engine.dart';
@@ -51,13 +52,22 @@ void main() {
         ],
         child: MaterialApp(
           theme: buildVeloTheme(),
-          home: Scaffold(body: HydraPetCard(summary: summary)),
+          home: Scaffold(
+            body: HydraPetCard(
+              summary: summary,
+              streakView: const StreakView(9, StreakPhase.securedToday),
+              shields: 2,
+              longestStreak: 9,
+            ),
+          ),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Tirta'), findsOneWidget);
-    expect(find.text('Bersemangat'), findsOneWidget);
+    expect(find.text('Remaja'), findsOneWidget);
+    expect(find.text('9 Hari Streak'), findsOneWidget);
+    expect(find.text('2 Shield'), findsOneWidget);
   });
 }

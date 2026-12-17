@@ -103,37 +103,11 @@ class HomeScreen extends ConsumerWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      HydraPetCard(summary: summary),
-                      const SizedBox(height: VeloSpace.m),
-                      VeloCard(
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.local_fire_department_rounded,
-                              color: VeloColors.emberOrange,
-                              size: 36,
-                            ),
-                            const SizedBox(width: VeloSpace.m),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${streakView.displayCount} Hari Streak',
-                                    style: VeloText.subheading,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(streakView.message, style: VeloText.caption),
-                                ],
-                              ),
-                            ),
-                            VeloTag(
-                              label: '${streakState.shields} Shield',
-                              background: VeloColors.paperWhite,
-                              icon: Icons.shield_outlined,
-                            ),
-                          ],
-                        ),
+                      HydraPetCard(
+                        summary: summary,
+                        streakView: streakView,
+                        shields: streakState.shields,
+                        longestStreak: streakState.longest,
                       ),
                       const SizedBox(height: VeloSpace.m),
                       VeloCard(

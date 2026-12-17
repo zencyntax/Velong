@@ -251,14 +251,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             child: Image.asset(
                               petAssetPath(sp, PetStage.baby),
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Icon(
-                                sp == PetSpecies.tirta
-                                    ? Icons.water_drop_rounded
-                                    : sp == PetSpecies.lumo
-                                        ? Icons.eco_rounded
-                                        : Icons.directions_bike_rounded,
-                                color: VeloColors.skyBlue,
-                                size: 28,
+                              errorBuilder: (_, _, _) => Image.asset(
+                                petAssetFallbackPath(sp, PetStage.baby),
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Icon(
+                                  sp == PetSpecies.tirta
+                                      ? Icons.water_drop_rounded
+                                      : sp == PetSpecies.lumo
+                                          ? Icons.eco_rounded
+                                          : Icons.directions_bike_rounded,
+                                  color: VeloColors.skyBlue,
+                                  size: 28,
+                                ),
                               ),
                             ),
                           ),
